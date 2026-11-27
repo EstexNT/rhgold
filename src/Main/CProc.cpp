@@ -1004,7 +1004,6 @@ u32 CProc::func_02014d8c(CTickFlow *tickFlow,
     s32 nestDepth = 0;
     
     for (i = 0; i < 0x10000; i++) {
-        // u32 op, argc, arg0;
         op   = BYTECODE_GET_OPCODE(tickFlow->mCode[instrOffs]);
         argc = BYTECODE_GET_ARGC(tickFlow->mCode[instrOffs]);
         arg0 = BYTECODE_GET_ARG0(tickFlow->mCode[instrOffs]);
