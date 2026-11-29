@@ -20,8 +20,8 @@ extern "C" {
 // #include <nitro/os/common/init.h>
 #include <nitro/os/common/arena.h>
 #include <nitro/os/common/alloc.h>
-// #include <nitro/os/common/tick.h>
-// #include <nitro/os/common/alarm.h>
+#include <nitro/os/common/tick.h>
+#include <nitro/os/common/alarm.h>
 #include <nitro/os/common/valarm.h>
 // #include <nitro/os/common/system.h>
 // #include <nitro/os/common/reset.h>

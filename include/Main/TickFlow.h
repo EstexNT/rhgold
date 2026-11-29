@@ -27,7 +27,7 @@ public:
     BOOL mUnk0xc0;
     CTickFlow *mNext;
     NNSSndArc *mUnk0xc8;
-    void *mUnk0xcc;
+    NNSSndHeapHandle mUnk0xcc;
     s32 mUnk0xd0[0x10];
     TickFlowCode **mUnk0x110;
     s32 mTickFlowIndex;

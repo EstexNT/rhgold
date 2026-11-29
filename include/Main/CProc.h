@@ -3,6 +3,7 @@
 
 #include "global.h"
 #include "TickFlow.h"
+#include "Snd.h"
 
 enum EProcBGMType {
     eProcBGMType_0 = 0,
@@ -46,7 +47,7 @@ public:
     void func_020141f4(void);
     void func_02014258(void);
     void func_02014290(void);
-    void func_020142ec(s32 channel, s32 panning);
+    void func_020142ec(s32 channel, s32 pan);
     void func_02014310(s32 channel, s32 volume);
     void func_02014320(s32 volume);
     s32 func_02014354(BOOL notFading);
@@ -82,7 +83,7 @@ public:
     void stackPush(CTickFlow *tickFlow);
     void stackPop(CTickFlow *tickFlow);
     void func_02014e9c(u32 condvar);
-    void func_02014ec4(NNSSndArc *arc, void *heap);
+    void func_02014ec4(NNSSndArc *arc, NNSSndHeapHandle heap);
     void func_02014ee4(s32 index, s32 value);
     s32 func_02014ef4(s32 index);
     void func_02014f04(s32 index, s32 value);
@@ -111,7 +112,7 @@ protected:
     u8 mCurrentBGMType;
     u16 mTempo;
     u16 mVolume;
-    void *mSndHandle;
+    CSNDHandle *mSndHandle;
     u8 pad0x20[0xc];
     u16 mTrackBitMask;
     u16 mTrackVolume;
@@ -146,9 +147,9 @@ class CProcMan {
 public:
     CProcMan(void);
     virtual ~CProcMan(void);
-    virtual void _08(void);
+    virtual BOOL _08(s32 index);
     virtual s32 _0C(CProc *proc);
-    virtual BOOL _10(s32 index);
+    virtual void _10(void);
 
 protected:
     void func_0201473c(void);

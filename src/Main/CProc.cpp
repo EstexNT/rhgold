@@ -213,16 +213,16 @@ BOOL CProc::handleCommands(CTickFlow *tickFlow) {
             NNSSndArc *arc = NNS_SndArcSetCurrent(tickFlow->mUnk0xc8);
             switch(arg0) {
                 case 0:
-                    func_0200c648(args[1], tickFlow->mUnk0xcc);
+                    sndLoadSeq(args[1], tickFlow->mUnk0xcc);
                     break;
                 case 1:
-                    func_0200c654(args[1], tickFlow->mUnk0xcc);
+                    sndLoadSeqArc(args[1], tickFlow->mUnk0xcc);
                     break;
                 case 2:
-                    func_0200c660(args[1], tickFlow->mUnk0xcc);
+                    sndLoadBank(args[1], tickFlow->mUnk0xcc);
                     break;
                 case 3:
-                    func_0200c66c(args[1], tickFlow->mUnk0xcc);
+                    sndLoadGroup(args[1], tickFlow->mUnk0xcc);
                     break;
             }
             NNS_SndArcSetCurrent(arc);
@@ -237,7 +237,7 @@ BOOL CProc::handleCommands(CTickFlow *tickFlow) {
         case TF_025: {
             s32 tmp2 = func_02013f80(150);
             NNSSndArc *arc = NNS_SndArcSetCurrent(tickFlow->mUnk0xc8);
-            func_0200c378(mSndHandle, arg0);
+            sndHandleStopSeq(mSndHandle, arg0);
             func_02013fbc(FX_Whole(((INT_TO_FIXED(tmp2) / mSpeed) * 150)));
             NNS_SndArcSetCurrent(arc);
             break;
@@ -249,7 +249,7 @@ BOOL CProc::handleCommands(CTickFlow *tickFlow) {
             if (tmp3 <= 0) {
                 tmp3 = 120;
             }
-            func_0200c378(mSndHandle, func_02013f3c(arg0, tmp3));
+            sndHandleStopSeq(mSndHandle, func_02013f3c(arg0, tmp3));
             func_02013fbc(FX_Whole(((INT_TO_FIXED(tmp) / mSpeed) * 150)));
             NNS_SndArcSetCurrent(arc);
             break;
@@ -340,7 +340,7 @@ CProc::CProc(s32 tfID) {
     mNext = NULL;
     mIndex = 0;
     mTickFlowCurProc = NULL;
-    mSndHandle = func_0200c198();
+    mSndHandle = sndHandleGetPreserved(0);
     mCurrentSndHandle = NULL;
     NNS_SndStrmHandleInit(&mStrmHandle);
     init();
@@ -353,7 +353,7 @@ CProc::~CProc(void) {
         delete tickFlow;
         tickFlow = lastTickFlow;
     }
-    func_0200c1c0(mSndHandle);
+    sndHandleUnpreserve(mSndHandle);
     NNS_SndArcStrmStop(&mStrmHandle, 0);
 
 }
@@ -603,7 +603,7 @@ void CProc::func_02013fec(s32 seqNo) {
 void CProc::func_02014074(u32 track, s32 volume) {
     mTrackBitMask = track;
     mTrackVolume = volume;
-    func_0200c4a8(mSndHandle, track, volume);
+    sndHandleSetTrackVolume(mSndHandle, track, volume);
 }
 
 void CProc::func_0201408c(s32 strmNo) {
@@ -656,9 +656,9 @@ void CProc::func_02014290(void) {
     NNS_SndArcStrmSetChannelPan(&mStrmHandle, 1, mChannelPan[1]);
 }
 
-void CProc::func_020142ec(s32 arg0, s32 arg1) {
-    NNS_SndArcStrmSetChannelPan(&mStrmHandle, arg0, arg1);
-    mChannelPan[arg0] = arg1;
+void CProc::func_020142ec(s32 channel, s32 pan) {
+    NNS_SndArcStrmSetChannelPan(&mStrmHandle, channel, pan);
+    mChannelPan[channel] = pan;
 }
 
 void CProc::func_02014310(s32 channel, s32 volume) {
@@ -668,7 +668,7 @@ void CProc::func_02014310(s32 channel, s32 volume) {
 void CProc::func_02014320(s32 volume) {
     mVolume = volume;
     mUnk0x6c = FALSE;
-    func_0200c49c(mSndHandle, volume);
+    sndHandleSetVolume(mSndHandle, volume);
     NNS_SndArcStrmMoveVolume(&mStrmHandle, volume, 0);
 }
 
@@ -686,22 +686,16 @@ void CProc::func_02014374(void) {
     
     mUnk0x74 += mTicksPerFrame;
 
-    s32 tmp;
+    s32 volume;
     if (mUnk0x78 <= FIXED_TO_INT(mUnk0x74)) {
-        tmp = mUnk0x72;
+        volume = mUnk0x72;
         mUnk0x6c = FALSE;
     } else {
-        tmp = mUnk0x70 + (FIXED_TO_INT(mUnk0x74) * (mUnk0x72 - mUnk0x70) / mUnk0x78);
+        volume = mUnk0x70 + (FIXED_TO_INT(mUnk0x74) * (mUnk0x72 - mUnk0x70) / mUnk0x78);
     }
 
-    if (tmp > 127) {
-        tmp = 127;
-    } else if (tmp < 0) {
-        tmp = 0;
-    }
-    mVolume = tmp;
-    
-    func_0200c49c(mSndHandle, mVolume);
+    mVolume = MATH_CLAMP(volume, 0, 127);
+    sndHandleSetVolume(mSndHandle, mVolume);
     NNS_SndArcStrmMoveVolume(&mStrmHandle, mVolume, 0);
 }
 
@@ -711,14 +705,7 @@ void CProc::func_02014408(s32 volume, s32 time) {
     if (time) {
         mUnk0x6c = TRUE;
         mUnk0x70 = mVolume;
-        
-        volStart = volume;
-        if (volStart > 127) {
-            volStart = 127;
-        } else if (volStart < 0) {
-            volStart = 0;
-        }
-        mUnk0x72 = volStart;
+        mUnk0x72 = MATH_CLAMP(volume, 0, 127);
         mUnk0x74 = 0;
         mUnk0x78 = time;
     } else {
@@ -864,16 +851,16 @@ BOOL CProcMan::func_020147f4(s32 index) {
     return TRUE;
 }
 
-void CProcMan::_08(void) {
-    func_0201473c();
+BOOL CProcMan::_08(s32 index) {
+    return func_020147f4(index);
 }
 
 s32 CProcMan::_0C(CProc *proc) {
     return func_020147a4(proc);
 }
 
-BOOL CProcMan::_10(s32 index) {
-    return func_020147f4(index);
+void CProcMan::_10(void) {
+    func_0201473c();
 }
 
 
@@ -1058,7 +1045,7 @@ void CProc::func_02014e9c(u32 condvar) {
     }
 }
 
-void CProc::func_02014ec4(NNSSndArc *arc, void *heap) {
+void CProc::func_02014ec4(NNSSndArc *arc, NNSSndHeapHandle heap) {
     CTickFlow *tickFlow = func_020144c8();
 
     if (tickFlow != NULL) {

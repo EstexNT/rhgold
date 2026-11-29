@@ -1,15 +1,10 @@
-#include "global.h"
-#include "unk_funcs.h"
-
-#include <nitro.h>
-
-#include "Main/CPlaneVisibility.h"
-
 #include "Common/MultisceneProc.h"
+#include "Main/CPlaneVisibility.h"
+#include "Main/Snd.h"
 
 extern CPlaneVisibility data_02053620;
 extern CPlaneVisibility data_02053634;
-extern int data_0205357c;
+extern NNSSndHeapHandle data_0205357c;
 
 CMultisceneProc::CMultisceneProc(int a) : CProc(a) {
     func_0200c70c(&mUnk0x178);
@@ -34,7 +29,7 @@ CMultisceneProc::CMultisceneProc(int a) : CProc(a) {
     data_02053634.enableBitfield2();
     func_0200b33c(1, 1);
 
-    mUnk0x128 = func_0200c684(data_0205357c);
+    mUnk0x128 = sndSaveState(data_0205357c);
     mUnk0x98 = 0;
     mUnk0x9c = -1;
     mUnk0xa0 = 0;
