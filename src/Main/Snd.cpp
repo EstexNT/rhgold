@@ -45,8 +45,17 @@ s32 sndHandleGetPitchMod(s32 speedMod) {
 
 }
 
-s32 sndHandleGetSpeedMod(CSNDHandle *handle) {
+s24_8 sndHandleGetSpeedMod(CSNDHandle *handle) {
+    if (handle->mModTempo == NULL) {
+        return INT_TO_FIXED(1.0);
+    }
 
+    s32 modTempo = *handle->mModTempo;
+    s32 tempo = sndHandleGetTempo(handle);
+    if (!modTempo || !tempo) {
+        return INT_TO_FIXED(1.0);
+    }
+    return INT_TO_FIXED(modTempo) / tempo;
 }
 
 void sndHandleUpdate(void) {
@@ -139,7 +148,7 @@ void sndStopSeqAll(s32 fadeFrame) {
     NNS_SndPlayerStopSeqAll(fadeFrame);
 }
 
-BOOL seqHandleAttached(CSNDHandle *handle) {
+BOOL sndHandleAttached(CSNDHandle *handle) {
     if (handle == NULL) {
         return FALSE;
     }
@@ -245,7 +254,13 @@ s32 sndHandleGetTempo(CSNDHandle *handle) {
 }
 
 s32 sndHandleGetRealTempo(CSNDHandle *handle) {
+    s24_8 tempoAdj = sndHandleGetTempo(handle);
 
+    tempoAdj *= handle->mSpeed;
+    if (handle->mModTempo != NULL) {
+        tempoAdj = FIXED_TO_INT(tempoAdj * *handle->mModTempo);
+    }
+    return FIXED_TO_INT(tempoAdj + INT_TO_FIXED(0.5));
 }
 
 void sndHandleSetMod(CSNDHandle *handle, s32 *modTempo, s32 modPitch) {

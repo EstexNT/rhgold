@@ -36,7 +36,7 @@ void sndHandleStopSeq(CSNDHandle *handle, s32 fadeFrame);
 void sndHandleStopSeqPreserved(u32 id, s32 fadeFrame);
 void sndStopSeqIdx(s32 seqArc, s32 seq, s32 fadeFrame);
 void sndStopSeqAll(s32 fadeFrame);
-BOOL seqHandleAttached(CSNDHandle *handle);
+BOOL sndHandleAttached(CSNDHandle *handle);
 void sndHandlePause(CSNDHandle *handle, BOOL pause);
 void sndHandlePauseAll(BOOL pause);
 s32 sndHandleGetTick(CSNDHandle *handle);
@@ -48,6 +48,7 @@ void sndHandleSetTrackPan(CSNDHandle *handle, s32 pan);
 void sndHandleSetPausingDisabled(CSNDHandle *handle, BOOL pauseDisabled);
 void sndHandleSetUnkModTempo(CSNDHandle *handle);
 void sndHandleSetUnkModTempoAll(void);
+s32 sndHandleGetTempo(CSNDHandle *handle);
 s32 sndHandleGetRealTempo(CSNDHandle *handle);
 void sndHandleSetMod(CSNDHandle *handle, s32 *modTempo, s32 modPitch);
 
